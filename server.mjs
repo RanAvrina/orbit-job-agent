@@ -102,7 +102,7 @@ async function previewGreenhouse(jobId){
  if(!item||item.status!=='approved_for_testing')return {error:'approval_required',submitted:false};
  const m=/^greenhouse:([\w-]+):(\d+)$/.exec(jobId);
  if(!m||!BOARDS.includes(m[1]))return {error:'unsupported_source',submitted:false};
- const job=await getJSON('https://boards-api.greenhouse.io/v1/boards/'+m[1]+'/jobs/'+m[2]+'?questions=true');
+ let job;try{job=await getJSON('https://boards-api.greenhouse.io/v1/boards/'+m[1]+'/jobs/'+m[2]+'?questions=true');}catch(e){if(e.message==='HTTP 404')return {jobId,error:'job_unavailable',questions:[],submitted:false};throw e;}
  const groups=['questions','location_questions','compliance','demographic_questions'];
  const questions=groups.flatMap(group=>(Array.isArray(job[group])?job[group]:[]).map(q=>({group,label:clean(q.label||q.question||q.name,500),required:q.required===true,fields:(Array.isArray(q.fields)?q.fields:[]).map(f=>({name:clean(f.name,200),type:clean(f.type,100)}))})));
  return {jobId,title:clean(job.title,300),questions,questionSchemaAvailable:Array.isArray(job.questions),resume:await checkResume(),submitted:false};
