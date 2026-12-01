@@ -40,7 +40,7 @@ if ((SB_URL&&!SB_KEY)||(!SB_URL&&SB_KEY)) throw Error('Set both SUPABASE_URL and
 if (USE_SB && !/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SB_URL)) throw Error('Invalid SUPABASE_URL');
 async function checkResume(){
  if(!USE_SB)return {available:false,reason:'storage_not_configured'};
- const r=await fetch(SB_URL+'/storage/v1/object/authenticated/resumes/resume.pdf',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},redirect:'error',signal:AbortSignal.timeout(15000)});
+ const r=await fetch(SB_URL+'/storage/v1/object/authenticated/resume/resume.pdf',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},redirect:'error',signal:AbortSignal.timeout(15000)});
  if(!r.ok){await r.body?.cancel();return {available:false,reason:'storage_http_'+r.status};}
  const reader=r.body.getReader();let prefix=new Uint8Array(0);
  try{while(prefix.length<5){const {done,value}=await reader.read();if(done)break;const next=new Uint8Array(prefix.length+Math.min(value.length,5-prefix.length));next.set(prefix);next.set(value.subarray(0,5-prefix.length),prefix.length);prefix=next;}}finally{await reader.cancel();}
